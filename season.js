@@ -2,6 +2,7 @@
 // change titles.json instead and re-run the script (or wait for the Saturday job).
 // Source: https://pridesportsusa.com/register/rp_fpjif5
 const SEASON = {
+  "status": "eliminated",
   "division": "Division B",
   "rank": 7,
   "teams": 16,
@@ -38,25 +39,24 @@ const GAMES = [
     "opp": "Ball Smackers",
     "court": 8,
     "us": 6,
-    "them": 6
+    "them": 6,
+    "title": "Ties in the Stream"
   },
   {
     "at": "2026-11-07T16:30:00.000Z",
     "opp": "Paulmann",
     "court": 3,
     "us": 10,
-    "them": 0
+    "them": 0,
+    "title": "Nine to Five? Try Ten to Zero."
   },
   {
     "at": "2026-11-14T16:30:00.000Z",
     "opp": "DILF Pickle",
+    "playoff": true,
     "court": 5,
     "us": 1,
     "them": 8,
-    "title": "Playoffs, Round 1"
-  },
-  {
-    "at": "2026-12-05T16:30:00.000Z",
-    "opp": "TBD"
+    "title": "And I Will Always Love You (Season Finale)"
   }
 ];

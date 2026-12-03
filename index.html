@@ -9,6 +9,7 @@
   <meta property="og:description" content="Pickleball team.">
   <meta name="theme-color" content="#000000">
   <style>
+    [hidden] { display: none !important; }
     html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
@@ -37,9 +38,16 @@
     <span class="hint">▶ Watch with music on Facebook</span>
   </a>
   <h1>Volley Parton</h1>
-  <div class="bar">
+  <div class="bar" data-show="active">
     <div class="next"><small>Next game · <span data-next></span></small><span data-countdown></span></div>
     <a href="about.html">About the team →</a>
+  </div>
+  <div class="bar" data-show="over" hidden>
+    <div class="next"><small>Season 1 · That's a wrap 🎬</small><span>
+      <span data-record></span> · <span data-rank></span>
+      <span data-show="eliminated">· Out in round <span data-out-round></span></span>
+      <span data-show="champions">· Champions 🏆</span></span></div>
+    <a href="about.html">Season recap →</a>
   </div>
   <script src="season.js"></script>
   <script src="team.js"></script>

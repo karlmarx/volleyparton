@@ -35,9 +35,12 @@ if (ours.length === 0) throw new Error(`No games found for ${TEAM}`);
 
 const titles = JSON.parse(readFileSync(new URL('../titles.json', import.meta.url), 'utf8'));
 
+const playoffWeeks = new Set(program.weeks.filter(w => w.playoff).map(w => w.id));
+
 const games = ours.map(g => {
   const home = g.home === TEAM;
   const game = { at: new Date(g.at).toISOString(), opp: home ? g.away : g.home };
+  if (g.phase === 'PLAYOFF' || playoffWeeks.has(g.weekId)) game.playoff = true;
   const court = Number(String(g.court ?? '').replace(/\D/g, ''));
   if (court) game.court = court;
   if (g.status === 'FINAL' && g.hs != null && g.as != null) {
@@ -47,9 +50,13 @@ const games = ours.map(g => {
   return game;
 });
 
-// Playoff weeks have no matchups until the regular season ends; list them as TBD.
+// Playoffs are single elimination: one playoff loss ends our season.
+const lost = g => g.us != null && g.us < g.them;
+const eliminated = games.some(g => g.playoff && lost(g));
+
+// Playoff weeks have no matchups until the regular season ends; list them as TBD while we're still alive.
 const gameDays = new Set(games.map(g => localDate(Date.parse(g.at))));
-for (const w of program.weeks) {
+for (const w of eliminated ? [] : program.weeks) {
   // week dates are a fixed 04:00 UTC that ignores daylight saving, so read the UTC calendar day
   const day = new Date(w.date).toISOString().slice(0, 10);
   if (w.kind === 'WEEK' && w.playoff && !gameDays.has(day)) {
@@ -65,7 +72,14 @@ for (const g of games) {
 const division = program.standings.find(d => d.rows.some(r => r.team === TEAM));
 if (!division) throw new Error(`${TEAM} not found in standings`);
 const row = division.rows.find(r => r.team === TEAM);
+// Champions: still alive and we've played (and won) a game in every playoff week.
+const playoffDays = program.weeks.filter(w => w.kind === 'WEEK' && w.playoff)
+  .map(w => new Date(w.date).toISOString().slice(0, 10));
+const champions = !eliminated && playoffDays.length > 0
+  && playoffDays.every(day => games.some(g => g.playoff && g.us != null && localDate(Date.parse(g.at)) === day));
+
 const season = {
+  status: eliminated ? 'eliminated' : champions ? 'champions' : 'active',
   division: division.division.replace(/\s*\(.*\)$/, ''),
   rank: row.rank,
   teams: division.rows.length,
@@ -80,4 +94,4 @@ const SEASON = ${JSON.stringify(season, null, 2)};
 const GAMES = ${JSON.stringify(games, null, 2)};
 `;
 writeFileSync(new URL('../season.js', import.meta.url), out);
-console.log(`Wrote ${games.length} games; ${season.division} rank ${season.rank}/${season.teams}`);
+console.log(`Wrote ${games.length} games; ${season.division} rank ${season.rank}/${season.teams}; status ${season.status}`);

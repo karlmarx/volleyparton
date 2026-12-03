@@ -17,4 +17,5 @@ ffmpeg -i new-clip.mov -an -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -m
 - **Episode titles:** add them to `titles.json`, keyed by game date (`YYYY-MM-DD`). They're merged in on the next run.
 - **Run it now:** GitHub → Actions → "Update season from league site" → Run workflow.
 - **If it fails** (the league site changed), GitHub emails you and the site keeps the last good data.
-- **Next season:** change `PROGRAM_ID` in the script to the new registration page's ID.
+- **End of season:** the script marks the season `eliminated` after a playoff loss (playoffs are single elimination) or `champions` after winning every playoff week. The pages then switch from the countdown to a "Season 1 has wrapped" recap. Elements with `data-show="active|over|eliminated|champions"` control what appears in each state.
+- **Next season:** change `PROGRAM_ID` in the script to the new registration page's ID, clear `titles.json`, and update "Season 1" in `index.html` and `about.html`.
